@@ -1,0 +1,6 @@
+{
+  "nest_name": "Salon",
+  "icecast_port": 8000,
+  "mount_point": "stream.ogg",
+  "volume": 0.5
+}

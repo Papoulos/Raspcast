@@ -1,0 +1,12 @@
+[Unit]
+Description=Google Nest Cast Controller
+After=network.target darkice.service
+
+[Service]
+WorkingDirectory=/home/pi
+ExecStart=/home/pi/venv/bin/python /home/pi/cast_app.py
+Restart=always
+User=pi
+
+[Install]
+WantedBy=multi-user.target
