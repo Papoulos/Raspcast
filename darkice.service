@@ -1,0 +1,12 @@
+[Unit]
+Description=Darkice live audio streamer
+After=network.target icecast2.service
+
+[Service]
+ExecStartPre=/bin/sleep 10
+ExecStart=/usr/bin/darkice -c /home/pi/darkice.cfg
+Restart=always
+User=pi
+
+[Install]
+WantedBy=multi-user.target
