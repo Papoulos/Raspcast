@@ -26,8 +26,19 @@ def load_config():
     """Load the configuration from a JSON file."""
     config_path = os.path.join(os.path.dirname(__file__), 'config.json')
     if os.path.exists(config_path):
-        with open(config_path, 'r') as f:
-            return json.load(f)
+        try:
+            with open(config_path, 'r') as f:
+                return json.load(f)
+        except PermissionError:
+            logging.error(f"Permission denied when reading {config_path}")
+            # Try to report owner and mode of the file
+            try:
+                st = os.stat(config_path)
+                logging.error(f"File mode: {oct(st.st_mode)}, UID: {st.st_uid}, GID: {st.st_gid}")
+                logging.error(f"Process UID: {os.getuid()}, GID: {os.getgid()}")
+            except:
+                pass
+            raise
     return {
         "nest_name": "Salon",
         "icecast_port": 8000,

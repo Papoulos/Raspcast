@@ -9,8 +9,9 @@ if ! command -v jq &> /dev/null; then
     sudo apt-get update && sudo apt-get install -y jq
 fi
 
-# Get the owner of the config file to preserve it
-FILE_OWNER=$(stat -c '%u:%g' "$CONFIG_FILE")
+# Get the owner of the directory and the config file
+DIR_OWNER=$(stat -c '%u:%g' .)
+FILE_OWNER=$(stat -c '%u:%g' "$CONFIG_FILE" 2>/dev/null || echo "$DIR_OWNER")
 
 # Get the codec from config.json
 CODEC=$(jq -r '.codec' "$CONFIG_FILE")
@@ -44,7 +45,13 @@ fi
 echo "Updating darkice.cfg symlink to $CFG_FILE"
 ln -sf "$CFG_FILE" darkice.cfg
 chown -h "$FILE_OWNER" darkice.cfg
+
+# Final permission check
+echo "Applying final permissions (Owner: $FILE_OWNER)..."
 chown "$FILE_OWNER" "$CONFIG_FILE"
+chown "$FILE_OWNER" darkice-mp3.cfg darkice-ogg.cfg
+chmod 644 "$CONFIG_FILE" darkice-mp3.cfg darkice-ogg.cfg
+ls -l "$CONFIG_FILE"
 
 # Restart services
 echo "Restarting services..."
