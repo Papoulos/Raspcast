@@ -23,23 +23,31 @@ Application Python pour diffuser de la musique depuis une carte son USB vers un 
 ## Configuration
 
 ### 1. Mot de passe Icecast
-Le script d'installation installe `icecast2`. Par défaut, le mot de passe est souvent `hackme`.
+Le script d'installation installe `icecast2`. Par défaut, le mot de passe est configuré sur `test123` dans les fichiers `darkice-mp3.cfg` et `darkice-ogg.cfg`.
 - Vérifiez ou modifiez le mot de passe dans `/etc/icecast2/icecast.xml` (balise `<source-password>`).
-- Assurez-vous d'utiliser le même mot de passe dans `darkice.cfg` (`password = ...`). **Attention : évitez les espaces dans le mot de passe.**
+- Assurez-vous d'utiliser le même mot de passe dans vos fichiers `.cfg` (`password = ...`). **Attention : évitez les espaces dans le mot de passe.**
 
-### 2. Google Nest Mini
-Éditez `config.json` pour définir le nom exact de votre appareil :
+### 2. Choix du Codec (MP3 ou OGG)
+Vous pouvez basculer entre le format MP3 et OGG en modifiant le fichier `config.json` :
 ```json
 {
   "nest_name": "Salon",
   "icecast_port": 8000,
   "mount_point": "stream.mp3",
-  "volume": 0.5
+  "volume": 0.5,
+  "codec": "MP3"
 }
 ```
+Pour passer en OGG, changez `"codec": "MP3"` par `"codec": "OGG"`.
+
+Après avoir modifié `config.json`, appliquez les changements avec :
+```bash
+./restart_stream.sh
+```
+Ce script mettra à jour le point de montage et relancera les services automatiquement.
 
 ### 3. Carte Son
-Si votre carte son n'est pas sur `hw:1,0`, modifiez le paramètre `device` dans `darkice.cfg`.
+Les fichiers de configuration utilisent par défaut `plughw:1,0`. Si votre carte son est sur un autre port, modifiez le paramètre `device` dans `darkice-mp3.cfg` et `darkice-ogg.cfg`.
 
 ## Utilisation et Maintenance
 

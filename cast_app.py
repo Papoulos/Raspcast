@@ -32,15 +32,20 @@ def load_config():
         "nest_name": "Salon",
         "icecast_port": 8000,
         "mount_point": "stream.mp3",
-        "volume": 0.5
+        "volume": 0.5,
+        "codec": "MP3"
     }
 
 def start_casting():
     config = load_config()
     nest_name = config.get("nest_name", "Salon")
     mount_point = config.get("mount_point", "stream.mp3")
+    # Remove leading slash if present (Icecast might need it in config, but URL usually doesn't need double slash)
+    if mount_point.startswith('/'):
+        mount_point = mount_point[1:]
     icecast_port = config.get("icecast_port", 8000)
     target_volume = config.get("volume", 0.5)
+    codec = config.get("codec", "MP3").upper()
 
     # Use the detected local IP to provide the stream URL to the Nest Mini
     local_ip = get_local_ip()
@@ -72,8 +77,10 @@ def start_casting():
             cast.set_volume(target_volume)
 
             mc = cast.media_controller
-            # MP3 MIME type for the Nest Mini
-            mc.play_media(stream_url, 'audio/mpeg')
+            # MIME type for the Nest Mini
+            mime_type = 'audio/mpeg' if codec == 'MP3' else 'audio/ogg'
+            logging.info(f"Starting stream with codec: {codec} (MIME: {mime_type})")
+            mc.play_media(stream_url, mime_type)
 
             logging.info("Streaming started.")
 
