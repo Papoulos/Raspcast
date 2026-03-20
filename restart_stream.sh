@@ -9,6 +9,9 @@ if ! command -v jq &> /dev/null; then
     sudo apt-get update && sudo apt-get install -y jq
 fi
 
+# Get the owner of the config file to preserve it
+FILE_OWNER=$(stat -c '%u:%g' "$CONFIG_FILE")
+
 # Get the codec from config.json
 CODEC=$(jq -r '.codec' "$CONFIG_FILE")
 CODEC_LOWER=$(echo "$CODEC" | tr '[:upper:]' '[:lower:]')
@@ -26,16 +29,28 @@ else
 fi
 
 # Update config.json with the new mount point
+# Use a temporary file and restore permissions
 tmp=$(mktemp)
-jq --arg mp "$MOUNT_POINT" '.mount_point = $mp' "$CONFIG_FILE" > "$tmp" && mv "$tmp" "$CONFIG_FILE"
+jq --arg mp "$MOUNT_POINT" '.mount_point = $mp' "$CONFIG_FILE" > "$tmp"
+if [ $? -eq 0 ]; then
+    cat "$tmp" > "$CONFIG_FILE"
+    rm "$tmp"
+else
+    echo "Error updating config.json"
+    exit 1
+fi
 
-# Create symlink for darkice.cfg
+# Create symlink for darkice.cfg and ensure ownership
 echo "Updating darkice.cfg symlink to $CFG_FILE"
 ln -sf "$CFG_FILE" darkice.cfg
+chown -h "$FILE_OWNER" darkice.cfg
+chown "$FILE_OWNER" "$CONFIG_FILE"
 
 # Restart services
 echo "Restarting services..."
 sudo systemctl restart darkice
+echo "Waiting for Darkice to initialize..."
+sleep 5
 sudo systemctl restart nest-cast
 
 echo "Services restarted with codec: $CODEC (mount point: $MOUNT_POINT)"
