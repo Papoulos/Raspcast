@@ -19,6 +19,10 @@ pip install pychromecast
 
 # Update service files with current paths
 echo "Configuring systemd service files..."
+# Backup service files
+cp darkice.service darkice.service.bak
+cp nest-cast.service nest-cast.service.bak
+
 sed -i "s|/home/pi|$INSTALL_DIR|g" darkice.service
 sed -i "s|User=pi|User=$USER|g" darkice.service
 
@@ -39,6 +43,7 @@ echo "--------------------------------------------------------"
 echo "Installation complete!"
 echo "Please configure icecast2 if needed."
 echo "Default icecast2 configuration is in /etc/icecast2/icecast.xml"
+echo "Make sure the <source-password> in icecast.xml matches the password in darkice.cfg"
 echo "You can start the services manually with:"
 echo "sudo systemctl start darkice"
 echo "sudo systemctl start nest-cast"
