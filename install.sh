@@ -15,7 +15,7 @@ python3 -m venv venv
 source venv/bin/activate
 
 # Install Python dependencies
-pip install pychromecast
+pip install pychromecast flask
 
 # Update service files with current paths
 echo "Configuring systemd service files..."

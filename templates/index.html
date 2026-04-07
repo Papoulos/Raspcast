@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cast Rasp - LCARS Interface</title>
+    <style>
+        :root {
+            --lcars-orange: #ff9900;
+            --lcars-purple: #cc99cc;
+            --lcars-blue: #99ccff;
+            --lcars-gold: #ffcc00;
+            --lcars-red: #cc0000;
+            --lcars-black: #000000;
+            --lcars-bg: #000000;
+        }
+
+        @font-face {
+            font-family: 'LCARS';
+            src: url('https://fonts.cdnfonts.com/s/14295/Antonio-Bold.woff') format('woff');
+        }
+
+        body {
+            background-color: var(--lcars-bg);
+            color: var(--lcars-blue);
+            font-family: 'Antonio', sans-serif;
+            text-transform: uppercase;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .lcars-container {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            grid-template-rows: 100px 1fr 60px;
+            height: 100vh;
+            gap: 10px;
+            padding: 10px;
+        }
+
+        /* Header */
+        .lcars-header {
+            grid-column: 2;
+            display: flex;
+            align-items: flex-end;
+            justify-content: flex-end;
+            padding-right: 20px;
+            border-bottom: 20px solid var(--lcars-orange);
+            border-bottom-left-radius: 40px;
+            position: relative;
+        }
+
+        .lcars-header::before {
+            content: "";
+            position: absolute;
+            left: -160px;
+            bottom: -20px;
+            width: 150px;
+            height: 120px;
+            background-color: var(--lcars-orange);
+            border-top-left-radius: 60px;
+        }
+
+        .lcars-title {
+            font-size: 3rem;
+            color: var(--lcars-orange);
+            margin-bottom: 5px;
+        }
+
+        /* Sidebar */
+        .lcars-sidebar {
+            grid-row: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background-color: var(--lcars-orange);
+            border-bottom-left-radius: 60px;
+            padding-top: 20px;
+        }
+
+        .lcars-bar {
+            height: 40px;
+            width: 100%;
+            background-color: var(--lcars-purple);
+        }
+
+        /* Main Content */
+        .lcars-main {
+            grid-row: 2;
+            grid-column: 2;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .lcars-card {
+            border-left: 15px solid var(--lcars-gold);
+            padding-left: 20px;
+            margin-bottom: 30px;
+        }
+
+        .lcars-card-title {
+            color: var(--lcars-gold);
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .lcars-data {
+            font-size: 1.2rem;
+            color: white;
+        }
+
+        .status-value {
+            color: var(--lcars-blue);
+        }
+
+        /* Buttons */
+        .lcars-btn {
+            background-color: var(--lcars-blue);
+            color: black;
+            border: none;
+            padding: 10px 20px;
+            font-family: 'Antonio', sans-serif;
+            font-weight: bold;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 20px;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            transition: opacity 0.2s;
+        }
+
+        .lcars-btn:hover {
+            opacity: 0.8;
+        }
+
+        .lcars-btn.orange { background-color: var(--lcars-orange); }
+        .lcars-btn.purple { background-color: var(--lcars-purple); }
+        .lcars-btn.red { background-color: var(--lcars-red); color: white; }
+
+        /* Footer */
+        .lcars-footer {
+            grid-column: 1 / span 2;
+            border-top: 20px solid var(--lcars-blue);
+            border-top-right-radius: 40px;
+            border-top-left-radius: 60px;
+        }
+
+        /* Audio Player */
+        .audio-section {
+            grid-column: 1 / span 2;
+            margin-top: 20px;
+            background: rgba(153, 204, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        audio {
+            width: 100%;
+            filter: invert(100%) hue-rotate(180deg) brightness(1.5);
+        }
+
+        @media (max-width: 768px) {
+            .lcars-container {
+                grid-template-columns: 80px 1fr;
+            }
+            .lcars-header::before {
+                width: 80px;
+                left: -90px;
+            }
+            .lcars-main {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="lcars-container">
+        <header class="lcars-header">
+            <div class="lcars-title">CAST RASP SYSTEM</div>
+        </header>
+
+        <aside class="lcars-sidebar">
+            <div class="lcars-bar" style="background-color: var(--lcars-purple);"></div>
+            <div class="lcars-bar" style="background-color: var(--lcars-gold);"></div>
+            <div class="lcars-bar" style="background-color: var(--lcars-blue);"></div>
+        </aside>
+
+        <main class="lcars-main">
+            <div class="lcars-card">
+                <div class="lcars-card-title">Device Status</div>
+                <div class="lcars-data">
+                    NEST DEVICE: <span id="nest-name" class="status-value">---</span><br>
+                    CONNECTION: <span id="cast-status" class="status-value">---</span><br>
+                    STREAM STATE: <span id="is-casting" class="status-value">---</span>
+                </div>
+            </div>
+
+            <div class="lcars-card">
+                <div class="lcars-card-title">Stream Configuration</div>
+                <div class="lcars-data">
+                    CODEC: <span id="current-codec" class="status-value">---</span><br>
+                    URL: <span id="stream-url" class="status-value" style="font-size: 0.8rem;">---</span>
+                </div>
+            </div>
+
+            <div class="lcars-card" style="grid-column: 1 / span 2;">
+                <div class="lcars-card-title">Control Interface</div>
+                <button id="btn-toggle-cast" class="lcars-btn">Toggle Nest Cast</button>
+                <button id="btn-reconnect" class="lcars-btn purple">Reconnect System</button>
+                <button id="btn-switch-codec" class="lcars-btn orange">Switch Codec</button>
+            </div>
+
+            <div class="audio-section">
+                <div class="lcars-card-title">Direct Monitor</div>
+                <audio id="audio-player" controls>
+                    Votre navigateur ne supporte pas l'élément audio.
+                </audio>
+            </div>
+        </main>
+
+        <footer class="lcars-footer"></footer>
+    </div>
+
+    <script>
+        async function updateStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+
+                document.getElementById('nest-name').textContent = data.nest_name;
+                document.getElementById('cast-status').textContent = data.status;
+                document.getElementById('is-casting').textContent = data.is_casting ? "ACTIVE" : "DISABLED";
+                document.getElementById('current-codec').textContent = data.codec;
+                document.getElementById('stream-url').textContent = data.stream_url;
+
+                const btnToggle = document.getElementById('btn-toggle-cast');
+                btnToggle.textContent = data.is_casting ? "Stop Nest Cast" : "Start Nest Cast";
+                if (data.is_casting) {
+                    btnToggle.classList.add('red');
+                } else {
+                    btnToggle.classList.remove('red');
+                }
+
+                const player = document.getElementById('audio-player');
+                if (player.src !== data.stream_url) {
+                    player.src = data.stream_url;
+                }
+            } catch (e) {
+                console.error("Failed to update status", e);
+            }
+        }
+
+        document.getElementById('btn-toggle-cast').onclick = async () => {
+            const res = await fetch('/api/toggle_cast', { method: 'POST' });
+            updateStatus();
+        };
+
+        document.getElementById('btn-reconnect').onclick = async () => {
+            if (confirm("Reconnect system? (Web UI will briefly disconnect)")) {
+                await fetch('/api/reconnect', { method: 'POST' });
+            }
+        };
+
+        document.getElementById('btn-switch-codec').onclick = async () => {
+            const current = document.getElementById('current-codec').textContent;
+            const next = current === 'MP3' ? 'OGG' : 'MP3';
+            if (confirm(`Switch to ${next}? (Services will restart)`)) {
+                await fetch('/api/change_codec', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ codec: next })
+                });
+            }
+        };
+
+        // Auto-stop Nest when local player starts
+        document.getElementById('audio-player').onplay = async () => {
+            const isCasting = document.getElementById('is-casting').textContent === "ACTIVE";
+            if (isCasting) {
+                console.log("Local playback started, stopping Nest cast...");
+                await fetch('/api/toggle_cast', { method: 'POST' });
+                updateStatus();
+            }
+        };
+
+        // Update every 5 seconds
+        setInterval(updateStatus, 5000);
+        updateStatus();
+    </script>
+</body>
+</html>
